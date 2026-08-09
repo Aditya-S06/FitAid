@@ -36,7 +36,6 @@ export function generatePlan(profile: OnboardingProfile): WorkoutPlan {
     return modeMatch && equipOk && diffOk;
   });
 
-  // Prefer variety across modes when mixed
   const selected: typeof pool = [];
   const byMode = new Map<WorkoutModeId, typeof pool>();
   for (const m of modes) {
@@ -56,7 +55,6 @@ export function generatePlan(profile: OnboardingProfile): WorkoutPlan {
       if (next) selected.push(next);
     }
     if (selected.length === 0) break;
-    // fill remainder from full pool
     if (selected.length < targetCount) {
       for (const e of pool) {
         if (selected.length >= targetCount) break;
@@ -66,16 +64,19 @@ export function generatePlan(profile: OnboardingProfile): WorkoutPlan {
     }
   }
 
-  // Alignment users: ensure key corrective categories present when possible
+  // Alignment: required drills go first (eligible, no duplicates), then the rest
   if (modes.includes('alignment')) {
-    const must = ['side-lying-hip-abduction', 'short-foot', 'single-leg-balance'];
-    for (const id of must) {
-      if (selected.length >= targetCount + 1) break;
-      if (!selected.some((s) => s.id === id)) {
-        const ex = getExerciseById(id);
-        if (ex && ex.difficulty <= maxDiff) selected.push(ex);
+    const mustIds = ['side-lying-hip-abduction', 'short-foot', 'single-leg-balance'];
+    const required: typeof pool = [];
+    for (const id of mustIds) {
+      const ex = getExerciseById(id);
+      if (ex && ex.difficulty <= maxDiff && !required.some((r) => r.id === id)) {
+        required.push(ex);
       }
     }
+    const rest = selected.filter((s) => !required.some((r) => r.id === s.id));
+    selected.length = 0;
+    selected.push(...required, ...rest);
   }
 
   const volumeMult =
@@ -94,7 +95,7 @@ export function generatePlan(profile: OnboardingProfile): WorkoutPlan {
     Math.round(
       exercises.reduce((acc, e) => {
         const repTime = typeof e.reps === 'number' ? e.reps * 3 : 30;
-        return acc + e.sets * (repTime + (e.holdSec ?? 0) + e.restSec) ;
+        return acc + e.sets * (repTime + (e.holdSec ?? 0) + e.restSec);
       }, 0) / 60,
     ),
   );
@@ -120,7 +121,9 @@ export function planForMode(
     painHistory: profile?.painHistory ?? [],
     redFlags: profile?.redFlags ?? [],
     hasRedFlags: profile?.hasRedFlags ?? false,
-    equipment: profile?.equipment ?? ['none', 'dumbbells', 'resistance-band', 'yoga-mat', 'wall', 'chair'],
+    redFlagClearance: profile?.redFlagClearance ?? 'not-applicable',
+    equipment:
+      profile?.equipment ?? ['none', 'dumbbells', 'resistance-band', 'yoga-mat', 'wall', 'chair'],
     alignmentIssues: profile?.alignmentIssues ?? [],
     experience: profile?.experience ?? 'beginner',
     daysPerWeek: profile?.daysPerWeek ?? 3,

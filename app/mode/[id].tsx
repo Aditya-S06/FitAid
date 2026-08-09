@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/Screen';
 import { getExercisesByMode } from '@/data/exercises';
 import { getMode } from '@/data/modes';
 import { planForMode } from '@/lib/planGenerator';
+import { assertCanStartWorkout } from '@/lib/workoutSafety';
 import { colors, spacing } from '@/constants/theme';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { useProgressStore } from '@/stores/progressStore';
@@ -31,6 +32,7 @@ export default function ModeDetailScreen() {
   }
 
   const start = () => {
+    if (!assertCanStartWorkout(profile)) return;
     const plan = planForMode(mode.id, profile);
     setPlan(plan);
     router.push(`/workout/${mode.id}`);

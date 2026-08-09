@@ -11,6 +11,7 @@ const defaultProfile: OnboardingProfile = {
   painHistory: [],
   redFlags: [],
   hasRedFlags: false,
+  redFlagClearance: 'not-applicable',
   equipment: ['none'],
   alignmentIssues: [],
   experience: 'beginner',
@@ -33,7 +34,10 @@ interface OnboardingState {
   setSessionMinutes: (n: number) => void;
   setMedicalAcknowledged: (v: boolean) => void;
   setStep: (n: number) => void;
+  /** Completes onboarding; blocks training if red flags were reported */
   complete: () => void;
+  /** Record clinical follow-up so training may proceed after a red-flag block */
+  clearRedFlagBlock: () => void;
   reset: () => void;
 }
 
@@ -79,12 +83,39 @@ export const useOnboardingStore = create<OnboardingState>()(
       setMedicalAcknowledged: (medicalAcknowledged) =>
         set({ profile: { ...get().profile, medicalAcknowledged } }),
       setStep: (step) => set({ step }),
-      complete: () => set({ profile: { ...get().profile, completed: true }, step: 0 }),
+      complete: () => {
+        const profile = get().profile;
+        const redFlagClearance = profile.hasRedFlags ? 'blocked' : 'not-applicable';
+        set({
+          profile: { ...profile, completed: true, redFlagClearance },
+          step: 0,
+        });
+      },
+      clearRedFlagBlock: () =>
+        set({
+          profile: { ...get().profile, redFlagClearance: 'cleared' },
+        }),
       reset: () => set({ profile: defaultProfile, step: 0 }),
     }),
     {
       name: 'fitaid-onboarding',
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persisted, current) => {
+        const p = (persisted as Partial<OnboardingState> | undefined) ?? {};
+        const profile = {
+          ...current.profile,
+          ...(p.profile ?? {}),
+        } as OnboardingProfile;
+        // Migrate older persisted profiles missing redFlagClearance
+        if (profile.redFlagClearance == null) {
+          profile.redFlagClearance = profile.hasRedFlags ? 'blocked' : 'not-applicable';
+        }
+        return {
+          ...current,
+          ...p,
+          profile,
+        };
+      },
     },
   ),
 );

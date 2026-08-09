@@ -900,8 +900,10 @@ export const EXERCISES: Exercise[] = EXERCISE_BASE.map((base) => ({
   animation: getAnimationForExercise(base),
 }));
 
+const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
+
 export function getExerciseById(id: string): Exercise | undefined {
-  return EXERCISES.find((e) => e.id === id);
+  return EXERCISE_BY_ID.get(id);
 }
 
 export function getExercisesByMode(modeId: WorkoutModeId): Exercise[] {

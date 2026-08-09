@@ -32,14 +32,18 @@ export default function ChatScreen() {
   const send = () => {
     const text = input.trim();
     if (!text) return;
+    const id =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? () => crypto.randomUUID()
+        : () => `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${id()}`,
       role: 'user',
       content: text,
       createdAt: new Date().toISOString(),
     };
     const reply: ChatMessage = {
-      id: `a-${Date.now()}`,
+      id: `a-${id()}`,
       role: 'assistant',
       content: constrainedCoachReply(text),
       createdAt: new Date().toISOString(),
@@ -85,6 +89,7 @@ export default function ChatScreen() {
           placeholderTextColor={colors.textMuted}
           style={styles.input}
           multiline
+          submitBehavior="submit"
           onSubmitEditing={send}
         />
         <Pressable onPress={send} style={styles.send} accessibilityLabel="Send message">

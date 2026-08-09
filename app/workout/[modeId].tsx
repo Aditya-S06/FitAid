@@ -12,12 +12,19 @@ import { Button } from '@/components/ui/Button';
 import { AppText } from '@/components/ui/AppText';
 import { Screen } from '@/components/ui/Screen';
 import { getExerciseById } from '@/data/exercises';
-import { planForMode } from '@/lib/planGenerator';
+import { WORKOUT_MODES } from '@/data/modes';
+import { generatePlan, planForMode } from '@/lib/planGenerator';
+import { assertCanStartWorkout } from '@/lib/workoutSafety';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { useProgressStore } from '@/stores/progressStore';
 import { useWorkoutStore } from '@/stores/workoutStore';
 import type { WorkoutModeId } from '@/types';
+
+const VALID_MODE_IDS = new Set<string>([
+  'mixed',
+  ...WORKOUT_MODES.map((m) => m.id),
+]);
 
 export default function ActiveWorkoutScreen() {
   const { modeId } = useLocalSearchParams<{ modeId: string }>();
@@ -39,15 +46,38 @@ export default function ActiveWorkoutScreen() {
   const [briefSeen, setBriefSeen] = useState<Record<string, boolean>>({});
   const [briefOpen, setBriefOpen] = useState(false);
   const [formExpanded, setFormExpanded] = useState(true);
+  const [invalidMode, setInvalidMode] = useState(false);
+
+  const modeValid = Boolean(modeId && VALID_MODE_IDS.has(modeId));
 
   useEffect(() => {
+    if (!modeId || !VALID_MODE_IDS.has(modeId)) {
+      setInvalidMode(true);
+      return;
+    }
+    setInvalidMode(false);
+
     if (session?.status === 'active' || session?.status === 'resting') return;
     if (session?.status === 'completed') return;
 
-    const mid = (modeId === 'mixed' ? 'mixed' : modeId) as WorkoutModeId | 'mixed';
+    if (!assertCanStartWorkout(profile)) {
+      router.replace('/(tabs)');
+      return;
+    }
+
+    const mid = modeId as WorkoutModeId | 'mixed';
     let plan = activePlan;
     if (!plan || (mid !== 'mixed' && !plan.modeIds.includes(mid as WorkoutModeId))) {
-      plan = planForMode((mid === 'mixed' ? 'desk-recovery' : mid) as WorkoutModeId, profile);
+      if (mid === 'mixed') {
+        plan = generatePlan({
+          ...profile,
+          goals: profile.goals.length > 0 ? profile.goals : ['desk-recovery'],
+          completed: true,
+          medicalAcknowledged: true,
+        });
+      } else {
+        plan = planForMode(mid as WorkoutModeId, profile);
+      }
     }
     startSession({
       modeId: mid,
@@ -118,6 +148,20 @@ export default function ActiveWorkoutScreen() {
     abandonSession();
     router.replace('/(tabs)/progress');
   };
+
+  if (invalidMode || !modeValid) {
+    return (
+      <Screen style={{ justifyContent: 'center' }}>
+        <AppText variant="title" center>
+          Workout mode not found
+        </AppText>
+        <AppText variant="body" muted center style={{ marginVertical: spacing.md }}>
+          “{modeId ?? 'unknown'}” is not a valid FitAid mode.
+        </AppText>
+        <Button label="Back home" onPress={() => router.replace('/(tabs)')} />
+      </Screen>
+    );
+  }
 
   if (!session || !exercise) {
     return (

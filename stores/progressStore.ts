@@ -55,6 +55,9 @@ export const useProgressStore = create<ProgressState>()(
       setPlan: (plan) => set({ activePlan: plan }),
       recordWorkout: (entry) => {
         const prev = get().stats;
+        if (prev.history.some((h) => h.sessionId === entry.sessionId)) {
+          return;
+        }
         const history = [entry, ...prev.history].slice(0, 100);
         const workoutsByMode = { ...prev.workoutsByMode };
         workoutsByMode[entry.modeId] = (workoutsByMode[entry.modeId] ?? 0) + 1;

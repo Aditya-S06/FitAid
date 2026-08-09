@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import {
   ALIGNMENT_STRUCTURAL_CAVEAT,
   MEDICAL_DISCLAIMER,
+  MEDICAL_DISCLAIMER_COMPACT,
   STOP_IF_PAIN,
 } from '@/data/disclaimers';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -19,7 +20,7 @@ export function MedicalDisclaimer({ variant = 'full' }: MedicalDisclaimerProps) 
       : variant === 'alignment'
         ? ALIGNMENT_STRUCTURAL_CAVEAT
         : variant === 'compact'
-          ? 'Not medical advice. Stop if pain. Seek professional care for red flags.'
+          ? MEDICAL_DISCLAIMER_COMPACT
           : MEDICAL_DISCLAIMER;
 
   return (

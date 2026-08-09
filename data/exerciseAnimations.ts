@@ -843,21 +843,69 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
   },
 };
 
+/** Pick a schematic pose that matches the exercise region (avoid misleading squat/plank defaults). */
+function poseForExercise(exercise: Omit<Exercise, 'animation'>): FormPoseId {
+  const id = exercise.id;
+  const primary = exercise.musclesPrimary;
+
+  if (id.includes('chin') || primary.includes('deep-neck-flexors')) return 'seated-chin-tuck';
+  if (id.includes('foot') || id.includes('toe') || primary.includes('foot-intrinsics')) {
+    return 'foot-dome';
+  }
+  if (id.includes('gait') || id.includes('walk')) return 'gait-step';
+  if (id.includes('wall-slide') || id.includes('scapular')) return 'wall-slide-start';
+  if (id.includes('open-book') || id.includes('thoracic')) return 'open-book-open';
+  if (id.includes('pull-apart')) return 'band-pull-end';
+  if (id.includes('prone-y')) return 'prone-y-up';
+  if (id.includes('pec') || id.includes('doorway')) return 'doorway-pec';
+  if (id.includes('hip-flexor') || id.includes('lunge')) return 'half-kneel-stretch';
+  if (id.includes('external-rotation') || id.includes('band-external')) return 'er-end';
+  if (id.includes('push-up') || id.includes('pushup')) return 'plank';
+  if (id.includes('squat') || id.includes('wall-sit')) return 'squat-depth';
+  if (id.includes('deadlift') || id.includes('rdl') || id.includes('hinge')) return 'hinge-bottom';
+  if (id.includes('row')) return 'row-pull';
+  if (id.includes('press') || id.includes('overhead')) return 'press-top';
+  if (id.includes('split')) return 'split-low';
+  if (id.includes('bridge') || id.includes('hip-thrust')) return 'bridge-up';
+  if (id.includes('plank')) return 'plank';
+  if (id.includes('abduction') || primary.includes('glute-med')) return 'side-lie-leg-up';
+  if (id.includes('hip-ir') || id.includes('internal')) return 'seated-hip-ir-end';
+  if (id.includes('balance') || id.includes('single-leg')) return 'single-leg';
+  if (primary.includes('glute-max') || primary.includes('hamstrings')) return 'hinge-stand';
+  if (primary.includes('quads')) return 'squat-stand';
+  if (primary.includes('pecs') || primary.includes('triceps')) return 'plank';
+  if (primary.includes('lats') || primary.includes('rhomboids')) return 'row-hang';
+
+  return 'squat-stand';
+}
+
 /** Fallback if an exercise is missing authored animation data */
 export function buildFallbackAnimation(exercise: Omit<Exercise, 'animation'>): ExerciseAnimation {
-  const poses: FormPoseId[] = ['squat-stand', 'plank', 'hinge-stand'];
+  const pose = poseForExercise(exercise);
+  const cues =
+    exercise.formCues.length > 0
+      ? exercise.formCues.slice(0, 4)
+      : [
+          `Set up for ${exercise.name} with controlled posture.`,
+          exercise.summary || 'Move through the range with smooth control.',
+          'Breathe steadily and stop if sharp pain occurs.',
+        ];
+
   return {
     primaryView: 'side',
-    tempo: typeof exercise.defaultReps === 'number' ? `${exercise.defaultReps} reps` : String(exercise.defaultReps),
+    tempo:
+      typeof exercise.defaultReps === 'number'
+        ? `${exercise.defaultReps} reps`
+        : String(exercise.defaultReps),
     introDurationSec: 30,
     productionStatus: 'storyboard',
     showStructuralCaveat: Boolean(exercise.structuralCaveat),
-    phases: exercise.formCues.slice(0, 4).map((cue, i) => ({
+    phases: cues.map((cue, i) => ({
       id: `step-${i + 1}`,
-      title: `Step ${i + 1}`,
+      title: i === 0 ? 'Setup' : `Step ${i + 1}`,
       instruction: cue,
-      pose: poses[i % poses.length],
-      checklist: i === 0 ? exercise.formCues.slice(0, 2) : undefined,
+      pose,
+      checklist: i === 0 ? cues.slice(0, 2) : undefined,
     })),
     mistakes: exercise.commonMistakes.slice(0, 2).map((m) => ({
       title: 'Watch for',

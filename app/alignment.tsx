@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/Card';
 import { Screen } from '@/components/ui/Screen';
 import { getExercisesByMode } from '@/data/exercises';
 import { planForMode } from '@/lib/planGenerator';
+import { assertCanStartWorkout } from '@/lib/workoutSafety';
 import { colors, spacing } from '@/constants/theme';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { useProgressStore } from '@/stores/progressStore';
@@ -27,6 +28,7 @@ export default function AlignmentScreen() {
   const setPlan = useProgressStore((s) => s.setPlan);
 
   const start = () => {
+    if (!assertCanStartWorkout(profile)) return;
     const plan = planForMode('alignment', profile);
     setPlan(plan);
     router.push('/workout/alignment');

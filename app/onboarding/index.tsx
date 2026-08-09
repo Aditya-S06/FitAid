@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { MedicalDisclaimer } from '@/components/MedicalDisclaimer';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/Screen';
 import { ONBOARDING_ACK, RED_FLAG_QUESTIONS } from '@/data/disclaimers';
 import { WORKOUT_MODES } from '@/data/modes';
 import { generatePlan } from '@/lib/planGenerator';
+import { RED_FLAG_CLINICIAN_MESSAGE } from '@/lib/workoutSafety';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { useProgressStore } from '@/stores/progressStore';
@@ -68,7 +69,17 @@ export default function OnboardingScreen() {
         },
       });
     }
+
+    const hasRedFlags = useOnboardingStore.getState().profile.hasRedFlags;
+    // Always complete onboarding; block training + skip plan when red flags present
     complete();
+
+    if (hasRedFlags || useOnboardingStore.getState().profile.redFlagClearance === 'blocked') {
+      Alert.alert('Clinical clearance required', RED_FLAG_CLINICIAN_MESSAGE);
+      router.replace('/(tabs)');
+      return;
+    }
+
     const plan = generatePlan(useOnboardingStore.getState().profile);
     setPlan(plan);
     router.replace('/(tabs)');
@@ -127,6 +138,7 @@ export default function OnboardingScreen() {
                 key={m.id}
                 label={m.title}
                 selected={on}
+                selectionMode="multi"
                 onPress={() => toggleGoal(m.id as WorkoutModeId)}
               />
             );
@@ -166,8 +178,21 @@ export default function OnboardingScreen() {
                   {q.text}
                 </AppText>
                 <View style={styles.flagRow}>
-                  <Chip label="No" selected={ans === false} onPress={() => setRedFlag(q.id, false)} />
-                  <Chip label="Yes" selected={ans === true} onPress={() => setRedFlag(q.id, true)} danger />
+                  <Chip
+                    label="No"
+                    selected={ans === false}
+                    selectionMode="single"
+                    accessibilityLabel={`${q.text}: No`}
+                    onPress={() => setRedFlag(q.id, false)}
+                  />
+                  <Chip
+                    label="Yes"
+                    selected={ans === true}
+                    selectionMode="single"
+                    accessibilityLabel={`${q.text}: Yes`}
+                    onPress={() => setRedFlag(q.id, true)}
+                    danger
+                  />
                 </View>
               </View>
             );
@@ -193,6 +218,7 @@ export default function OnboardingScreen() {
               key={e.id}
               label={e.label}
               selected={profile.equipment.includes(e.id)}
+              selectionMode="multi"
               onPress={() => toggleEquipment(e.id)}
             />
           ))}
@@ -207,6 +233,7 @@ export default function OnboardingScreen() {
               key={a.id}
               label={a.label}
               selected={profile.alignmentIssues.includes(a.id)}
+              selectionMode="multi"
               onPress={() => toggleAlignment(a.id)}
             />
           ))}
@@ -222,6 +249,7 @@ export default function OnboardingScreen() {
               key={e}
               label={e.charAt(0).toUpperCase() + e.slice(1)}
               selected={profile.experience === e}
+              selectionMode="single"
               onPress={() => setExperience(e)}
             />
           ))}
@@ -230,7 +258,13 @@ export default function OnboardingScreen() {
           </AppText>
           <View style={styles.flagRow}>
             {[2, 3, 4, 5].map((n) => (
-              <Chip key={n} label={`${n}`} selected={profile.daysPerWeek === n} onPress={() => setDaysPerWeek(n)} />
+              <Chip
+                key={n}
+                label={`${n}`}
+                selected={profile.daysPerWeek === n}
+                selectionMode="single"
+                onPress={() => setDaysPerWeek(n)}
+              />
             ))}
           </View>
           <AppText variant="captionBold" style={styles.fieldLabel}>
@@ -242,6 +276,7 @@ export default function OnboardingScreen() {
                 key={n}
                 label={`${n}m`}
                 selected={profile.sessionMinutes === n}
+                selectionMode="single"
                 onPress={() => setSessionMinutes(n)}
               />
             ))}
@@ -296,15 +331,25 @@ function Chip({
   selected,
   onPress,
   danger,
+  selectionMode = 'multi',
+  accessibilityLabel,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   danger?: boolean;
+  /** multi → checkbox; single → radio */
+  selectionMode?: 'multi' | 'single';
+  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole={selectionMode === 'multi' ? 'checkbox' : 'radio'}
+      accessibilityState={
+        selectionMode === 'multi' ? { checked: selected } : { selected }
+      }
+      accessibilityLabel={accessibilityLabel ?? label}
       style={[
         styles.chip,
         selected && styles.chipOn,

@@ -17,6 +17,7 @@ import { colors, spacing } from '@/constants/theme';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { useProgressStore } from '@/stores/progressStore';
 import { planForMode } from '@/lib/planGenerator';
+import { assertCanStartWorkout } from '@/lib/workoutSafety';
 
 export default function ExerciseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,19 +34,20 @@ export default function ExerciseDetailScreen() {
   }
 
   const start = () => {
+    if (!assertCanStartWorkout(profile)) return;
     const modeId = exercise.modeIds[0];
     const plan = planForMode(modeId, profile);
-    // Pin this exercise first
-    plan.exercises = [
-      {
-        exerciseId: exercise.id,
-        sets: exercise.defaultSets,
-        reps: exercise.defaultReps,
-        holdSec: exercise.defaultHoldSec,
-        restSec: exercise.restSec,
-      },
-      ...plan.exercises.filter((e) => e.exerciseId !== exercise.id),
-    ].slice(0, 6);
+    // Pin selected exercise first; drop duplicates; keep plan length (cap 8)
+    const pinned = {
+      exerciseId: exercise.id,
+      sets: exercise.defaultSets,
+      reps: exercise.defaultReps,
+      holdSec: exercise.defaultHoldSec,
+      restSec: exercise.restSec,
+    };
+    const rest = plan.exercises.filter((e) => e.exerciseId !== exercise.id);
+    // Keep full generated length (no hard 6-cap); absolute max 8 from plan generator
+    plan.exercises = [pinned, ...rest].slice(0, 8);
     setPlan(plan);
     router.push(`/workout/${modeId}`);
   };

@@ -12,7 +12,7 @@ import type {
 interface WorkoutState {
   session: WorkoutSession | null;
   planned: PlannedExercise[];
-  /** wall-clock rest remaining */
+  /** wall-clock rest remaining (derived from restEndsAt on tick) */
   restRemainingSec: number;
   exerciseTimerSec: number;
   timerRunning: boolean;
@@ -46,6 +46,41 @@ function buildLogs(planned: PlannedExercise[]): ExerciseSessionLog[] {
       completed: false,
     })),
   }));
+}
+
+function firstIncompleteSetIndex(exercise: ExerciseSessionLog): number {
+  const i = exercise.sets.findIndex((s) => !s.completed);
+  return i >= 0 ? i : 0;
+}
+
+/**
+ * Search after `fromIndex`, wrap to the beginning, pick first non-skipped
+ * exercise that still has incomplete sets. Does not re-select `fromIndex`
+ * unless the walk wraps and it still has pending work (only possible if
+ * called without finishing that exercise).
+ */
+function findNextPendingExercise(
+  exercises: ExerciseSessionLog[],
+  fromIndex: number,
+): { exerciseIndex: number; setIndex: number } | null {
+  const n = exercises.length;
+  if (n === 0) return null;
+
+  for (let step = 1; step <= n; step++) {
+    const idx = (fromIndex + step) % n;
+    const e = exercises[idx];
+    if (e.skipped) continue;
+    const setIndex = e.sets.findIndex((s) => !s.completed);
+    if (setIndex >= 0) {
+      return { exerciseIndex: idx, setIndex };
+    }
+  }
+  return null;
+}
+
+function restRemainingFromEndsAt(restEndsAt?: string): number {
+  if (!restEndsAt) return 0;
+  return Math.max(0, Math.ceil((new Date(restEndsAt).getTime() - Date.now()) / 1000));
 }
 
 export const useWorkoutStore = create<WorkoutState>((set, get) => ({
@@ -103,27 +138,13 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     let status: WorkoutSession['status'] = 'resting';
 
     if (currentSetIndex >= totalSets) {
-      // move to next incomplete exercise
-      const nextIdx = exercises.findIndex(
-        (e, idx) => idx > ei && !e.skipped && e.sets.some((s) => !s.completed),
-      );
-      if (nextIdx === -1) {
-        // check if all done
-        const allDone = exercises.every(
-          (e) => e.skipped || e.sets.every((s) => s.completed),
-        );
-        if (allDone) {
-          status = 'completed';
-          currentSetIndex = Math.max(0, totalSets - 1);
-        } else {
-          currentExerciseIndex = ei;
-          currentSetIndex = totalSets - 1;
-          status = 'active';
-        }
+      const next = findNextPendingExercise(exercises, ei);
+      if (!next) {
+        status = 'completed';
+        currentSetIndex = Math.max(0, totalSets - 1);
       } else {
-        currentExerciseIndex = nextIdx;
-        currentSetIndex = exercises[nextIdx].sets.findIndex((s) => !s.completed);
-        if (currentSetIndex < 0) currentSetIndex = 0;
+        currentExerciseIndex = next.exerciseIndex;
+        currentSetIndex = next.setIndex;
       }
     }
 
@@ -131,6 +152,9 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       status === 'completed'
         ? 0
         : planned[ei]?.restSec ?? getExerciseById(log.exerciseId)?.restSec ?? 45;
+
+    const restEndsAt =
+      status === 'completed' ? undefined : new Date(Date.now() + restSec * 1000).toISOString();
 
     set({
       session: {
@@ -140,10 +164,7 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
         currentSetIndex: status === 'completed' ? si : currentSetIndex,
         status: status === 'completed' ? 'completed' : 'resting',
         endedAt: status === 'completed' ? new Date().toISOString() : undefined,
-        restEndsAt:
-          status === 'completed'
-            ? undefined
-            : new Date(Date.now() + restSec * 1000).toISOString(),
+        restEndsAt,
       },
       restRemainingSec: status === 'completed' ? 0 : restSec,
       exerciseTimerSec: 0,
@@ -157,16 +178,15 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const exercises = session.exercises.map((e, i) =>
       i === session.currentExerciseIndex ? { ...e, skipped: true } : e,
     );
-    const nextIdx = exercises.findIndex(
-      (e, idx) => idx > session.currentExerciseIndex && !e.skipped,
-    );
-    if (nextIdx === -1) {
+    const next = findNextPendingExercise(exercises, session.currentExerciseIndex);
+    if (!next) {
       set({
         session: {
           ...session,
           exercises,
           status: 'completed',
           endedAt: new Date().toISOString(),
+          restEndsAt: undefined,
         },
         restRemainingSec: 0,
       });
@@ -176,10 +196,12 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       session: {
         ...session,
         exercises,
-        currentExerciseIndex: nextIdx,
-        currentSetIndex: 0,
+        currentExerciseIndex: next.exerciseIndex,
+        currentSetIndex: next.setIndex,
         status: 'active',
+        restEndsAt: undefined,
       },
+      restRemainingSec: 0,
       exerciseTimerSec: 0,
     });
   },
@@ -188,12 +210,14 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const { session } = get();
     if (!session) return;
     const next = Math.min(session.currentExerciseIndex + 1, session.exercises.length - 1);
+    const target = session.exercises[next];
     set({
       session: {
         ...session,
         currentExerciseIndex: next,
-        currentSetIndex: 0,
+        currentSetIndex: target ? firstIncompleteSetIndex(target) : 0,
         status: 'active',
+        restEndsAt: undefined,
       },
       restRemainingSec: 0,
       exerciseTimerSec: 0,
@@ -205,36 +229,50 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
     const { session } = get();
     if (!session) return;
     const prev = Math.max(session.currentExerciseIndex - 1, 0);
+    const target = session.exercises[prev];
     set({
       session: {
         ...session,
         currentExerciseIndex: prev,
-        currentSetIndex: 0,
+        currentSetIndex: target ? firstIncompleteSetIndex(target) : 0,
         status: 'active',
+        restEndsAt: undefined,
       },
       restRemainingSec: 0,
       exerciseTimerSec: 0,
     });
   },
 
-  startRest: (sec = 60) => set({ restRemainingSec: sec, session: get().session ? { ...get().session!, status: 'resting' } : null }),
+  startRest: (sec = 60) => {
+    const restEndsAt = new Date(Date.now() + sec * 1000).toISOString();
+    const session = get().session;
+    set({
+      restRemainingSec: sec,
+      session: session ? { ...session, status: 'resting', restEndsAt } : null,
+    });
+  },
+
   tickRest: () => {
-    const r = get().restRemainingSec;
-    if (r <= 1) {
+    const session = get().session;
+    if (!session) return;
+
+    const remaining = restRemainingFromEndsAt(session.restEndsAt);
+    if (remaining <= 0) {
       set({
         restRemainingSec: 0,
-        session: get().session
-          ? { ...get().session!, status: 'active', restEndsAt: undefined }
-          : null,
+        session: { ...session, status: 'active', restEndsAt: undefined },
       });
     } else {
-      set({ restRemainingSec: r - 1 });
+      set({ restRemainingSec: remaining });
     }
   },
+
   clearRest: () =>
     set({
       restRemainingSec: 0,
-      session: get().session ? { ...get().session!, status: 'active' } : null,
+      session: get().session
+        ? { ...get().session!, status: 'active', restEndsAt: undefined }
+        : null,
     }),
 
   tickTimer: () => {
@@ -250,12 +288,20 @@ export const useWorkoutStore = create<WorkoutState>((set, get) => ({
       ...session,
       status: 'completed',
       endedAt: new Date().toISOString(),
+      restEndsAt: undefined,
     };
     set({ session: finished, restRemainingSec: 0, timerRunning: false });
     return finished;
   },
 
-  abandonSession: () => set({ session: null, planned: [], restRemainingSec: 0, exerciseTimerSec: 0, timerRunning: false }),
+  abandonSession: () =>
+    set({
+      session: null,
+      planned: [],
+      restRemainingSec: 0,
+      exerciseTimerSec: 0,
+      timerRunning: false,
+    }),
 
   getCurrentPlanned: () => {
     const { session, planned } = get();

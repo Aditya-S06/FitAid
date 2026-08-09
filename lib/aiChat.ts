@@ -1,6 +1,5 @@
-import { getExerciseById } from '@/data/exercises';
+import { getAllExerciseIds, getExerciseById } from '@/data/exercises';
 import { ALIGNMENT_STRUCTURAL_CAVEAT, MEDICAL_DISCLAIMER, STOP_IF_PAIN } from '@/data/disclaimers';
-import { getAllExerciseIds } from '@/data/exercises';
 
 /**
  * Constrained AI assistant for form tips, motivation, and minor adjustments.
@@ -25,17 +24,25 @@ export function getSystemPrompt(): string {
   return `${SYSTEM_CONSTRAINTS}\n\nAllowed exercise IDs: ${getAllExerciseIds().join(', ')}\n\n${MEDICAL_DISCLAIMER}`;
 }
 
+/** Match keyword as standalone word/phrase (not a substring of a longer word). */
+function matchesKeyword(text: string, kw: string): boolean {
+  const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:[^a-z0-9]|$)`, 'i');
+  return pattern.test(text);
+}
+
 function findMentionedExercise(text: string) {
   const lower = text.toLowerCase();
   const ids = getAllExerciseIds();
   for (const id of ids) {
     const ex = getExerciseById(id);
     if (!ex) continue;
-    if (lower.includes(id.replace(/-/g, ' ')) || lower.includes(ex.name.toLowerCase())) {
+    const idPhrase = id.replace(/-/g, ' ');
+    if (matchesKeyword(lower, idPhrase) || lower.includes(ex.name.toLowerCase())) {
       return ex;
     }
   }
-  // partial keyword matches
+  // partial keyword matches (order preserved)
   const keywords: [string, string][] = [
     ['chin', 'chin-tuck'],
     ['push-up', 'push-up'],
@@ -57,7 +64,7 @@ function findMentionedExercise(text: string) {
     ['rdl', 'db-romanian-deadlift'],
   ];
   for (const [kw, id] of keywords) {
-    if (lower.includes(kw)) {
+    if (matchesKeyword(lower, kw)) {
       const ex = getExerciseById(id);
       if (ex) return ex;
     }
@@ -81,7 +88,12 @@ export function constrainedCoachReply(userMessage: string): string {
     return `I can't diagnose conditions. ${MEDICAL_DISCLAIMER}\n\nI can share form cues and progressions from our evidence-backed library. If you have pain or red-flag symptoms, please see a licensed clinician.`;
   }
 
-  if (lower.includes('bony') || lower.includes('torsion') || lower.includes('anteversion') || lower.includes('duck feet')) {
+  if (
+    lower.includes('bony') ||
+    lower.includes('torsion') ||
+    lower.includes('anteversion') ||
+    lower.includes('duck feet')
+  ) {
     return `${ALIGNMENT_STRUCTURAL_CAVEAT}\n\nIn FitAid's Alignment mode we train hip IR control, glute medius, foot intrinsics, and single-leg stability to improve function—not to claim bone remodeling. Try short foot, side-lying hip abduction, and single-leg balance from the library.`;
   }
 
@@ -112,19 +124,14 @@ export function constrainedCoachReply(userMessage: string): string {
   }
 
   if (lower.includes('exercise') || lower.includes('what should') || lower.includes('recommend')) {
-    return 'I personalize sequencing only from FitAid\'s curated library (desk recovery, muscle building, alignment). Open Home → pick a mode, or complete onboarding for a mixed plan. I never invent new movements. Ask about a specific library exercise for form tips.';
+    return "I personalize sequencing only from FitAid's curated library (desk recovery, muscle building, alignment). Open Home → pick a mode, or complete onboarding for a mixed plan. I never invent new movements. Ask about a specific library exercise for form tips.";
   }
 
   return `I can help with:\n• Form cues & common mistakes for library exercises\n• Regressions / progressions already listed\n• Rest & motivation\n• Alignment structural caveats\n\nTry: "form tips for chin tuck" or "easier push-up"\n\n${STOP_IF_PAIN}`;
 }
 
-/** Optional online path — wire SpaceXAI later with same constraints. */
-export async function coachReplyAsync(userMessage: string, apiKey?: string): Promise<string> {
-  if (!apiKey) {
-    return constrainedCoachReply(userMessage);
-  }
-  // Online path reserved: call https://api.x.ai/v1 with getSystemPrompt()
-  // For v1 foundation we stay offline-safe.
+/** Offline coach reply (async surface for future online wiring). */
+export async function coachReplyAsync(userMessage: string): Promise<string> {
   return constrainedCoachReply(userMessage);
 }
 

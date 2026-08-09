@@ -34,5 +34,8 @@ export const RED_FLAG_QUESTIONS = [
 export const STOP_IF_PAIN =
   'Stop immediately if you feel sharp pain, numbness, tingling that worsens, dizziness, or joint instability. Mild muscular effort is expected; pain is not.';
 
+export const MEDICAL_DISCLAIMER_COMPACT =
+  'Not medical advice. Stop if pain. Seek professional care for red flags.';
+
 export const ONBOARDING_ACK =
   'I understand FitAid is not medical advice, I will stop if pain occurs, and I will seek professional care for red-flag symptoms or structural concerns.';

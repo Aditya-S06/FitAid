@@ -25,7 +25,7 @@ Dark medical-fitness aesthetic · Cyan muscle highlighting · Curated exercise l
 
 ## Design tokens
 
-```
+```text
 Background   #0F1115 → #161A21
 Cards        #1C212B
 Accent       #00E5C3  (progress, CTAs, muscle glow)
@@ -62,6 +62,8 @@ Future: swap poses for WebP stills / Lottie loops without changing UX.
 
 ## Run
 
+Requires **Node.js 22.13.x or newer**.
+
 ```bash
 npm install
 npm run web      # fastest preview
@@ -72,7 +74,7 @@ npm run ios     # macOS only
 
 ## Project layout
 
-```
+```text
 app/                 Expo Router screens
 components/          UI + BodyMap, timers, EvidenceBadge
 constants/theme.ts   Design tokens
@@ -98,4 +100,4 @@ types/               Domain types
 
 ## License
 
-Private / all rights reserved unless otherwise stated.
+Proprietary — **all rights reserved** (see `LICENSE`). Not MIT-licensed.

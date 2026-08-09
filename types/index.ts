@@ -191,6 +191,9 @@ export interface RedFlagAnswer {
   answer: boolean;
 }
 
+/** Red-flag training gate after onboarding */
+export type RedFlagClearance = 'not-applicable' | 'blocked' | 'cleared';
+
 export interface OnboardingProfile {
   completed: boolean;
   name: string;
@@ -198,6 +201,12 @@ export interface OnboardingProfile {
   painHistory: string[];
   redFlags: RedFlagAnswer[];
   hasRedFlags: boolean;
+  /**
+   * blocked: red flags reported — no plan/session until clinician clearance recorded.
+   * cleared: user recorded clinical follow-up; training allowed.
+   * not-applicable: no red flags at onboarding.
+   */
+  redFlagClearance: RedFlagClearance;
   equipment: Equipment[];
   alignmentIssues: AlignmentIssue[];
   experience: 'beginner' | 'intermediate' | 'advanced';

@@ -21,7 +21,12 @@ export function FormDiagram({
   label,
   highlight = 'correct',
 }: FormDiagramProps) {
-  const accent = highlight === 'mistake' ? colors.danger : colors.accent;
+  const accent =
+    highlight === 'mistake'
+      ? colors.danger
+      : highlight === 'neutral'
+        ? colors.textMuted
+        : colors.accent;
   const muted = colors.bodyOutline;
 
   return (
