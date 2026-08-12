@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { FormDiagram } from '@/components/animation/FormDiagram';
 import { useReducedMotion } from '@/components/animation/useReducedMotion';
 import { AppText } from '@/components/ui/AppText';
 import { Badge } from '@/components/ui/Badge';
+import { getPhaseStill, hasAnyStills } from '@/data/animationAssets';
 import { ALIGNMENT_STRUCTURAL_CAVEAT } from '@/data/disclaimers';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { Exercise, ExercisePhase } from '@/types';
@@ -30,7 +31,14 @@ export function ExerciseAnimationPlayer({
   const anim = exercise.animation;
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  // Start paused when autoPlay is off or OS reduce-motion is on (no surprise motion).
   const [paused, setPaused] = useState(!autoPlay || reducedMotion);
+  /**
+   * Accessibility trade-off: reduce-motion blocks *auto-start* only.
+   * Once the user explicitly presses play (`userInitiated`), the phase carousel
+   * may advance — at a slower tempo — so the control is not a dead button.
+   */
+  const [userInitiated, setUserInitiated] = useState(false);
   const [showMistakeIdx, setShowMistakeIdx] = useState<number | null>(null);
 
   const phases = anim.phases;
@@ -41,6 +49,7 @@ export function ExerciseAnimationPlayer({
 
   useEffect(() => {
     setIndex(0);
+    setUserInitiated(false);
     setPaused(!autoPlay || reducedMotion);
     setShowMistakeIdx(null);
   }, [exercise.id, autoPlay, reducedMotion]);
@@ -50,18 +59,42 @@ export function ExerciseAnimationPlayer({
   }, [index, phase, onPhaseChange]);
 
   useEffect(() => {
-    if (paused || reducedMotion || phases.length < 2 || showMistakeIdx !== null) return;
-    const ms = (phase?.durationHintSec ? Math.min(phase.durationHintSec, 4) : 2.5) * 1000;
+    if (paused || phases.length < 2 || showMistakeIdx !== null) return;
+    // Reduced motion: wait for explicit play; do not permanently block the interval.
+    if (reducedMotion && !userInitiated) return;
+
+    // Use full declared phase duration (e.g. 30s holds) — do not cap for carousel speed.
+    const baseMs = Math.max(1800, (phase?.durationHintSec ?? 2.5) * 1000);
+    // Gentler ~1.7× dwell under reduce-motion when user opts in to playback.
+    const ms = reducedMotion ? Math.round(baseMs * 1.7) : baseMs;
+
     const id = setInterval(() => {
       setIndex((i) => (i + 1) % phases.length);
-    }, Math.max(1800, ms));
+    }, ms);
     return () => clearInterval(id);
-  }, [paused, reducedMotion, phases.length, phase?.durationHintSec, showMistakeIdx]);
+  }, [
+    paused,
+    reducedMotion,
+    userInitiated,
+    phases.length,
+    phase?.durationHintSec,
+    showMistakeIdx,
+  ]);
 
   const viewLabel = useMemo(() => {
     const v = anim.primaryView.replace(/-/g, ' ');
     return `${v} view · ${anim.tempo}`;
   }, [anim.primaryView, anim.tempo]);
+
+  const togglePlay = () => {
+    if (paused) {
+      setUserInitiated(true);
+      setPaused(false);
+      setShowMistakeIdx(null);
+    } else {
+      setPaused(true);
+    }
+  };
 
   const go = (i: number) => {
     setIndex(i);
@@ -72,17 +105,21 @@ export function ExerciseAnimationPlayer({
   const mistake =
     showMistakeIdx !== null ? anim.mistakes[showMistakeIdx] : undefined;
 
+  const phaseStill = !mistake
+    ? getPhaseStill(exercise.id, phase?.imageAsset ?? phase?.id ?? '')
+    : undefined;
+
+  const badgeLabel =
+    anim.productionStatus === 'storyboard'
+      ? 'Step-by-step form'
+      : anim.productionStatus === 'stills-only' || hasAnyStills(exercise.id)
+        ? 'Form stills'
+        : anim.productionStatus;
+
   return (
     <View style={[styles.wrap, isCompact && styles.wrapCompact]}>
       <View style={styles.headerRow}>
-        <Badge
-          label={
-            anim.productionStatus === 'storyboard'
-              ? 'Step-by-step form'
-              : anim.productionStatus
-          }
-          tone="accent"
-        />
+        <Badge label={badgeLabel} tone="accent" />
         <AppText variant="micro" muted style={styles.viewLabel}>
           {viewLabel}
         </AppText>
@@ -96,6 +133,13 @@ export function ExerciseAnimationPlayer({
             highlight="mistake"
             label="Common mistake"
           />
+        ) : phaseStill ? (
+          <Image
+            source={phaseStill}
+            style={[styles.still, { height: diagramHeight }]}
+            resizeMode="contain"
+            accessibilityLabel={`Form still: ${phase.title}`}
+          />
         ) : (
           <FormDiagram
             pose={phase.pose}
@@ -107,7 +151,7 @@ export function ExerciseAnimationPlayer({
 
         <View style={styles.stageControls}>
           <Pressable
-            onPress={() => setPaused((p) => !p)}
+            onPress={togglePlay}
             style={styles.iconBtn}
             accessibilityLabel={paused ? 'Play phases' : 'Pause phases'}
           >
@@ -251,6 +295,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgElevated,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  still: {
+    width: '100%',
+    backgroundColor: colors.bg,
   },
   stageControls: {
     flexDirection: 'row',

@@ -9,49 +9,63 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: 'side',
     tempo: 'Hold 5s · 10 reps',
     introDurationSec: 40,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
         instruction:
-          'Sit or stand tall. Soften the jaw. Imagine a string lifting the crown of your head.',
+          'Sit or stand tall with a long spine. Soften the jaw and unclench the teeth. Imagine a string gently lifting the crown of your head so the neck lengthens without forcing the chest up. Keep the eyes on the horizon—do not look down—and let the shoulders stay heavy and relaxed. This is your ready position: tall, calm, and prepared to glide the head straight back rather than nod.',
         pose: 'seated-neutral',
         durationHintSec: 3,
-        checklist: ['Spine long', 'Shoulders relaxed', 'Eyes on the horizon'],
-      },
-      {
-        id: 'start',
-        title: 'Start',
-        instruction: 'Keep eyes level. Do not look down. Prepare to glide the head backward.',
-        pose: 'seated-neutral',
-        checklist: ['No nodding', 'Neck long'],
+        imageAsset: 'setup',
+        checklist: [
+          'Spine long, jaw soft',
+          'Eyes level (horizon)',
+          'Shoulders relaxed and heavy',
+          'Ready to glide back—not nod',
+        ],
       },
       {
         id: 'peak',
         title: 'Chin glide (peak)',
         instruction:
-          'Gently draw the chin straight back (a soft double-chin). Feel light work deep in the front of the neck—not a hard squeeze.',
+          'Gently draw the chin straight back as if making a soft double chin, keeping the eyes level the whole time. The motion is a horizontal glide, not a look-down nod and not a hard clamp of the throat. You should feel light, deep activation under the jaw and along the front of the neck—not a burn in the upper traps. Hold for about five seconds while breathing quietly; if you feel sharp pain, dizziness, or arm symptoms, ease out immediately.',
         pose: 'seated-chin-tuck',
         durationHintSec: 5,
-        checklist: ['Chin back, not down', 'Eyes level', 'Light deep-neck effort'],
+        imageAsset: 'peak',
+        checklist: [
+          'Chin back, not down',
+          'Eyes stay level',
+          'Light deep-neck effort only',
+          'Upper traps stay quiet',
+        ],
       },
       {
         id: 'return',
         title: 'Return',
-        instruction: 'Ease forward to neutral without poking the chin forward aggressively.',
+        instruction:
+          'Ease the head forward toward your tall neutral start without thrusting the chin out or collapsing into a forward-head poke. Move slowly so the deep neck muscles control both directions. Reset the long spine and relaxed shoulders, then prepare for the next gentle glide. Quality reps beat aggressive end-range forcing.',
         pose: 'seated-neutral',
+        imageAsset: 'return',
+        checklist: [
+          'Slow controlled release',
+          'No aggressive chin poke',
+          'Return to tall neutral',
+          'Reset before next rep',
+        ],
       },
     ],
     mistakes: [
       {
         title: 'Nodding down',
-        description: 'Looking at the floor flexes the neck the wrong way. Glide back with eyes level.',
+        description:
+          'Looking at the floor flexes the neck the wrong way. Glide the chin straight back with eyes level.',
         pose: 'seated-neutral',
       },
       {
         title: 'Shrugging traps',
-        description: 'Keep shoulders heavy. Upper traps should stay quiet.',
+        description: 'Keep shoulders heavy. Upper traps should stay quiet during the glide and hold.',
       },
     ],
     captionScript:
@@ -62,37 +76,51 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: 'front',
     tempo: '3 up · 3 down',
     introDurationSec: 45,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
         instruction:
-          'Stand with back to wall. Head, upper back, and tailbone toward the wall as able. Ribs gently down.',
+          'Stand with feet a small step from the wall. Place head, upper back, and tailbone toward the wall as comfortable. Soften the knees and gently drop the ribs so the low back is not forced into a big arch. Bring arms into a goal-post shape with elbows and wrists near the wall—this is your ready position before any slide.',
         pose: 'wall-slide-start',
-        checklist: ['Feet a step from wall', 'Soft knees', 'No forced lumbar arch'],
+        imageAsset: 'setup',
+        checklist: [
+          'Feet a step from wall',
+          'Ribs gently down',
+          'Goal-post arms ready',
+          'No forced lumbar arch',
+        ],
       },
       {
-        id: 'start',
-        title: 'Arms ready',
-        instruction: 'Elbows and wrists contact the wall in a goal-post shape if mobility allows.',
-        pose: 'wall-slide-start',
-      },
-      {
-        id: 'top',
+        id: 'peak',
         title: 'Slide up',
         instruction:
-          'Slide arms upward while keeping as much wall contact as you can without pain. Stop before you arch the low back.',
+          'Slowly slide the arms upward while keeping as much elbow and wrist wall contact as your mobility allows. Stop before the low back arches or the shoulders shrug hard into the ears. Think long reach and scapular upward rotation—breathe steadily at the top for a beat.',
         pose: 'wall-slide-top',
         durationHintSec: 3,
-        checklist: ['Ribs down', 'Scapulae upward rotate', 'Breathe'],
+        imageAsset: 'peak',
+        checklist: [
+          'Keep wall contact as able',
+          'Ribs stay stacked',
+          'Scapulae upward rotate',
+          'Stop before pain or arch',
+        ],
       },
       {
         id: 'return',
         title: 'Slide down',
-        instruction: 'Slowly return to the start position with control.',
+        instruction:
+          'Control the arms back down to the goal-post start. Do not collapse into a shrug or lose the tall rib position. Reset and prepare for the next slow slide.',
         pose: 'wall-slide-start',
         durationHintSec: 3,
+        imageAsset: 'return',
+        checklist: [
+          'Slow controlled descent',
+          'Elbows soft',
+          'No shrug on the way down',
+          'Reset goal-post start',
+        ],
       },
     ],
     mistakes: [
@@ -105,29 +133,50 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: '45-degree',
     tempo: 'Slow open 3s',
     introDurationSec: 40,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
-        instruction: 'Lie on your side, hips and knees bent ~90°, head supported. Knees stacked.',
+        instruction:
+          'Lie on your side with hips and knees bent about 90° and stacked. Support the head so the neck is neutral. Arms rest together in front of the chest as if holding a closed book. Quiet the pelvis—this stability is what makes the rotation thoracic rather than a hip roll.',
         pose: 'open-book-closed',
-        checklist: ['Pelvis stable', 'Knees together'],
+        imageAsset: 'setup',
+        checklist: [
+          'Knees stacked ~90°',
+          'Pelvis quiet',
+          'Neck supported/neutral',
+          'Arms start together',
+        ],
       },
       {
-        id: 'open',
+        id: 'peak',
         title: 'Open the book',
         instruction:
-          'Rotate the top arm and chest open toward the ceiling/floor behind you. Follow the hand with your eyes.',
+          'Rotate the top arm and chest open toward the ceiling or floor behind you while the knees stay stacked. Follow the top hand with your eyes and breathe into the rotation. Move only to a mild comfortable stretch—never sharp shoulder or rib pain.',
         pose: 'open-book-open',
         durationHintSec: 3,
-        checklist: ['Breathe into rotation', 'Pelvis stays put'],
+        imageAsset: 'peak',
+        checklist: [
+          'Rotate chest and arm',
+          'Knees stay stacked',
+          'Eyes follow the hand',
+          'Mild stretch only',
+        ],
       },
       {
         id: 'return',
         title: 'Close',
-        instruction: 'Return the arm with control to the start.',
+        instruction:
+          'Return the top arm and chest with control to the starting closed position. Keep the pelvis quiet on the way back. Reset breathing before the next open.',
         pose: 'open-book-closed',
+        imageAsset: 'return',
+        checklist: [
+          'Controlled close',
+          'Pelvis still stable',
+          'No momentum snap',
+          'Reset before next rep',
+        ],
       },
     ],
     mistakes: [
@@ -140,28 +189,51 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: 'front',
     tempo: '2-1-2',
     introDurationSec: 35,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
-        instruction: 'Hold a light band at chest height, elbows soft, neck long, ribs down.',
+        instruction:
+          'Stand tall with a long neck and ribs gently down. Hold a light band at chest height with soft elbows. The band should have just enough tension to feel, not yank you forward. Soften the knees slightly and keep the gaze level.',
         pose: 'band-pull-start',
+        imageAsset: 'setup',
+        checklist: [
+          'Band at chest height',
+          'Elbows soft',
+          'Neck long, ribs down',
+          'Light band tension',
+        ],
       },
       {
-        id: 'pull',
+        id: 'peak',
         title: 'Pull apart',
-        instruction: 'Pull the band apart by squeezing the shoulder blades gently together.',
+        instruction:
+          'Pull the band apart by gently squeezing the shoulder blades together. Keep the neck long and avoid shrugging toward the ears. Pause briefly when the arms are wide and the mid-back is working—not when the traps take over.',
         pose: 'band-pull-end',
         durationHintSec: 1,
-        checklist: ['Scapular squeeze', 'No shrug'],
+        imageAsset: 'peak',
+        checklist: [
+          'Scapular squeeze',
+          'No upper-trap shrug',
+          'Ribs stay quiet',
+          'Pause with control',
+        ],
       },
       {
         id: 'return',
         title: 'Return',
-        instruction: 'Control the band back—do not let it snap.',
+        instruction:
+          'Control the band back to the start—do not let it snap. Keep elbows soft and the neck long on the way in. Reset posture before the next rep.',
         pose: 'band-pull-start',
         durationHintSec: 2,
+        imageAsset: 'return',
+        checklist: [
+          'Slow eccentric return',
+          'No band snap',
+          'Elbows stay soft',
+          'Reset tall posture',
+        ],
       },
     ],
     mistakes: [
@@ -174,28 +246,51 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: 'back',
     tempo: '2-1-2',
     introDurationSec: 40,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
-        instruction: 'Lie face down. Arms in a Y (~130°). Thumbs up. Forehead on a towel if needed.',
+        instruction:
+          'Lie face down with the forehead lightly supported if needed. Place the arms in a wide Y (about 130°), thumbs pointing up. Keep the neck neutral and the ribs on the floor—this is not a chest-lift exercise yet.',
         pose: 'prone-y-down',
+        imageAsset: 'setup',
+        checklist: [
+          'Arms in Y, thumbs up',
+          'Neck neutral',
+          'Ribs on the floor',
+          'Ready for a small lift',
+        ],
       },
       {
-        id: 'lift',
+        id: 'peak',
         title: 'Lift Y',
-        instruction: 'Lift arms by using mid/lower traps—think “pockets down, arms long,” not shrug.',
+        instruction:
+          'Lift the arms a few inches by using mid and lower trapezius—think “pockets down, arms long,” not a shrug. Pause briefly with thumbs still up. If the upper traps take over or the chest heaves high off the floor, reduce the range.',
         pose: 'prone-y-up',
         durationHintSec: 1,
-        checklist: ['Thumbs up', 'Neck neutral'],
+        imageAsset: 'peak',
+        checklist: [
+          'Small clean lift',
+          'Thumbs stay up',
+          'Lower traps, not shrug',
+          'Chest stays relatively quiet',
+        ],
       },
       {
-        id: 'lower',
+        id: 'return',
         title: 'Lower',
-        instruction: 'Lower slowly without collapsing into the upper traps.',
+        instruction:
+          'Lower the arms slowly to the floor without collapsing into the upper traps. Reset the Y shape and neck position before the next lift.',
         pose: 'prone-y-down',
         durationHintSec: 2,
+        imageAsset: 'return',
+        checklist: [
+          'Slow lower',
+          'No trap collapse',
+          'Maintain Y shape',
+          'Reset neck neutral',
+        ],
       },
     ],
     mistakes: [
@@ -208,27 +303,50 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: '45-degree',
     tempo: 'Hold 30s',
     introDurationSec: 35,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
-        instruction: 'Forearm on doorframe, elbow about 90°. Soft front knee step.',
+        instruction:
+          'Place the forearm on a doorframe with the elbow about 90°. Soften the front knee for a gentle step-through. Stand tall with quiet ribs—you should feel ready for a mild chest stretch, not a forceful lunge into the shoulder.',
         pose: 'doorway-pec',
+        imageAsset: 'setup',
+        checklist: [
+          'Forearm on frame ~90°',
+          'Soft forward step ready',
+          'Ribs quiet',
+          'Shoulder pain-free start',
+        ],
       },
       {
-        id: 'stretch',
+        id: 'peak',
         title: 'Lean & breathe',
-        instruction: 'Step through until a mild chest stretch. Breathe. No bounce.',
+        instruction:
+          'Step through until you feel a mild stretch across the chest or front of the shoulder. Breathe slowly for about 30 seconds. Do not bounce, and stop immediately if you feel pinching or sharp pain deep in the shoulder.',
         pose: 'doorway-pec',
         durationHintSec: 30,
-        checklist: ['Mild stretch only', 'Ribs quiet'],
+        imageAsset: 'peak',
+        checklist: [
+          'Mild stretch only',
+          'Steady breathing',
+          'No bouncing',
+          'Stop if pinching pain',
+        ],
       },
       {
-        id: 'set',
-        title: 'Scapular set',
-        instruction: 'After the stretch, gently set the shoulder blade down and back.',
+        id: 'return',
+        title: 'Ease out + set',
+        instruction:
+          'Ease out of the lean slightly, then gently set the shoulder blade down and back. This pairs mobility with a light postural reset before switching sides or finishing.',
         pose: 'doorway-pec',
+        imageAsset: 'return',
+        checklist: [
+          'Ease out of stretch',
+          'Scapula down and back',
+          'Ribs stay stacked',
+          'Reset before next side',
+        ],
       },
     ],
     mistakes: [
@@ -241,27 +359,50 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: 'side',
     tempo: 'Hold 30s',
     introDurationSec: 40,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
-        title: 'Half-kneeling',
-        instruction: 'Rear knee down, front foot planted. Tall torso.',
+        title: 'Half-kneeling setup',
+        instruction:
+          'Kneel with the rear knee down and the front foot planted. Stand the torso tall over the pelvis. Soften the front knee slightly and find balance before any tuck or forward shift.',
         pose: 'half-kneel-start',
+        imageAsset: 'setup',
+        checklist: [
+          'Rear knee down, front foot firm',
+          'Torso tall',
+          'Balanced base',
+          'Ready to tuck pelvis',
+        ],
       },
       {
-        id: 'tuck',
-        title: 'Pelvic tuck',
-        instruction: 'Gently tuck the pelvis (posterior tilt) and squeeze the rear glute.',
-        pose: 'half-kneel-stretch',
-        checklist: ['Glute on', 'No lumbar arch'],
-      },
-      {
-        id: 'shift',
-        title: 'Shift & hold',
-        instruction: 'Small forward shift until you feel the front of the rear hip. Hold and breathe.',
+        id: 'peak',
+        title: 'Tuck, squeeze, shift',
+        instruction:
+          'Gently tuck the pelvis (posterior tilt) and squeeze the rear glute. Then make a small forward shift until you feel a stretch on the front of the rear hip—not a big low-back arch. Hold and breathe about 30 seconds while the glute stays lightly on.',
         pose: 'half-kneel-stretch',
         durationHintSec: 30,
+        imageAsset: 'peak',
+        checklist: [
+          'Posterior pelvic tuck',
+          'Rear glute active',
+          'Small forward shift only',
+          'No lumbar dump',
+        ],
+      },
+      {
+        id: 'return',
+        title: 'Ease out',
+        instruction:
+          'Ease the hips back toward the tall half-kneeling start, releasing the stretch without collapsing the posture. Reset balance before switching sides.',
+        pose: 'half-kneel-start',
+        imageAsset: 'return',
+        checklist: [
+          'Controlled exit',
+          'Return to tall half-kneel',
+          'Keep balance',
+          'Reset before switch',
+        ],
       },
     ],
     mistakes: [
@@ -274,26 +415,49 @@ export const EXERCISE_ANIMATIONS: Record<string, ExerciseAnimation> = {
     primaryView: 'front',
     tempo: '2-0-2',
     introDurationSec: 35,
-    productionStatus: 'storyboard',
+    productionStatus: 'stills-only',
     phases: [
       {
         id: 'setup',
         title: 'Setup',
-        instruction: 'Elbow bent 90° and pinned lightly to your side. Light band or no load.',
+        instruction:
+          'Stand tall with the working elbow bent about 90° and lightly pinned to your side (a towel between elbow and ribs can help). Hold a light band. Keep the scapula gently set and the ribs quiet—rotation should come from the shoulder, not the trunk.',
         pose: 'er-start',
+        imageAsset: 'setup',
+        checklist: [
+          'Elbow ~90° at side',
+          'Light band only',
+          'Scapula gently set',
+          'Trunk quiet',
+        ],
       },
       {
-        id: 'rotate',
+        id: 'peak',
         title: 'Rotate out',
-        instruction: 'Rotate the forearm outward without letting the elbow leave the side.',
+        instruction:
+          'Rotate the forearm outward against the band without letting the elbow leave the side. Stop in a strong but comfortable range—do not force end range. Keep the neck long and avoid twisting the torso to cheat the motion.',
         pose: 'er-end',
-        checklist: ['Elbow fixed', 'Scapula set'],
+        imageAsset: 'peak',
+        checklist: [
+          'Elbow stays pinned',
+          'Rotate from shoulder',
+          'No trunk twist',
+          'Comfortable end range',
+        ],
       },
       {
         id: 'return',
         title: 'Return',
-        instruction: 'Slowly return inward under control.',
+        instruction:
+          'Slowly return the forearm inward to the start under control. Keep the elbow fixed and the scapula set. Reset before the next rep.',
         pose: 'er-start',
+        imageAsset: 'return',
+        checklist: [
+          'Slow controlled return',
+          'Elbow still fixed',
+          'No momentum',
+          'Reset posture',
+        ],
       },
     ],
     mistakes: [

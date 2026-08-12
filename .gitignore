@@ -17,21 +17,42 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+*.keystore
 
 # Metro
 .metro-health-check*
 
-# debug
+# debug / logs
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+*.log
 
-# macOS
+# OS
 .DS_Store
-*.pem
+Thumbs.db
+Desktop.ini
 
-# local env files
-.env*.local
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+secrets/
+**/credentials*.json
+**/service-account*.json
+google-services.json
+GoogleService-Info.plist
+*.keystore
 
 # typescript
 *.tsbuildinfo
@@ -39,3 +60,15 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# optional local tooling
+.turbo/
+coverage/
+*.lcov
+
+# Form generation intermediates (app runtime uses assets/images/form/* only).
+# Keep character masters for future exercise stills; ignore per-exercise phase dumps
+# that duplicate the flat form stills (~2.5MB).
+assets/animations/**
+!assets/animations/_masters/
+!assets/animations/_masters/**
